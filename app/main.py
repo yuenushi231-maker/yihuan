@@ -72,7 +72,6 @@ class Companion(QMainWindow):
         reload_action.triggered.connect(self.web.reload)
         bar.addAction(reload_action)
         bar.addSeparator()
-        bar.addWidget(QLabel("全局切换：Ctrl+Shift+F8" if self.global_hotkey_registered else "切换：F8（助手聚焦时）"))
 
         self.shortcut_hide = QShortcut(QKeySequence("Esc"), self)
         self.shortcut_hide.activated.connect(self.hide_to_tray)
@@ -88,6 +87,7 @@ class Companion(QMainWindow):
         else:
             self.shortcut_toggle = QShortcut(QKeySequence("F8"), self)
             self.shortcut_toggle.activated.connect(self.toggle_visibility)
+        bar.addWidget(QLabel("全局切换：Ctrl+Shift+F8" if self.global_hotkey_registered else "切换：F8（助手聚焦时）"))
 
         self.tray = QSystemTrayIcon(self)
         self.tray.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon))
@@ -158,6 +158,8 @@ def main():
 
     win = Companion(server)
     app.aboutToQuit.connect(server.shutdown)
+    if win.global_hotkey_registered:
+        app.aboutToQuit.connect(lambda: ctypes.windll.user32.UnregisterHotKey(None, 1))
     sys.exit(app.exec())
 
 if __name__ == "__main__":
