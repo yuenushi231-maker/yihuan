@@ -48,7 +48,7 @@ class Companion(QMainWindow):
 def main():
     root = resource_root()
     handler = partial(SimpleHTTPRequestHandler, directory=str(root))
-    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 47831), handler)
     Thread(target=server.serve_forever, daemon=True).start()
     QApplication.setApplicationName("异环全能助手")
     app = QApplication(sys.argv)
