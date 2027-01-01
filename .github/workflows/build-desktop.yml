@@ -19,14 +19,18 @@ jobs:
       - name: Checkout community map source
         uses: actions/checkout@v4
         with:
-          repository: Horizony14/map_NTE
+          repository: LyraVoid/NTE-Compass
           ref: main
           path: map-source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.2
+          run_install: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: map-source/package-lock.json
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: map-source/pnpm-lock.yaml
       - name: Configure map for fully bundled local assets
         shell: pwsh
         working-directory: map-source
@@ -40,8 +44,8 @@ jobs:
       - name: Build embedded interactive map
         working-directory: map-source
         run: |
-          npm ci
-          npm run build
+          pnpm install --frozen-lockfile
+          pnpm build
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -54,8 +58,9 @@ jobs:
           Copy-Item map-source/dist/* app/map/ -Recurse -Force
           Copy-Item map-source/src/data/markers.json app/map/markers-data.json
           New-Item -ItemType Directory -Force app/third_party | Out-Null
-          Copy-Item map-source/LICENSE app/third_party/MAP_NTE_LICENSE.txt
-          Copy-Item map-source/README.md app/third_party/MAP_NTE_README.md
+          Copy-Item map-source/LICENSE app/third_party/NTE_COMPASS_AGPL_LICENSE.txt
+          if (Test-Path map-source/LICENSE.MIT) { Copy-Item map-source/LICENSE.MIT app/third_party/NTE_COMPASS_MIT_LICENSE.txt }
+          Copy-Item map-source/README.md app/third_party/NTE_COMPASS_README.md
       - name: Package Windows application
         run: pyinstaller --noconfirm --clean --windowed --collect-all PySide6.QtWebEngineCore --collect-all PySide6.QtWebEngineWidgets --name "异环全能助手" --add-data "app/ui;ui" --add-data "app/map;map" --add-data "app/third_party;third_party" app/main.py
       - uses: actions/upload-artifact@v4
