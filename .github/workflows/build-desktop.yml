@@ -37,6 +37,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force app/map | Out-Null
           Copy-Item map-source/dist/* app/map/ -Recurse -Force
+          Copy-Item map-source/src/data/markers.json app/map/markers-data.json
           New-Item -ItemType Directory -Force app/third_party | Out-Null
           Copy-Item map-source/LICENSE app/third_party/MAP_NTE_LICENSE.txt
           Copy-Item map-source/README.md app/third_party/MAP_NTE_README.md
