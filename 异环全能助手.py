@@ -239,6 +239,15 @@ def load_data():
                 data = json.load(f)
             for key, value in DEFAULT_DATA.items():
                 data.setdefault(key, value)
+            # Upgrade the original empty-template data while preserving user-written notes.
+            if data.get("characters") and data["characters"][0].get("name") == "角色资料待补充":
+                data["characters"] = DEFAULT_DATA["characters"]
+            if data.get("routes") and data["routes"][0].get("name") == "探索路线模板":
+                data["routes"] = DEFAULT_DATA["routes"]
+            if data.get("materials") and data["materials"][0].get("name") == "材料名称待填写":
+                data["materials"] = DEFAULT_DATA["materials"]
+            if data.get("notes") and {n.get("title") for n in data["notes"]} <= {"开荒提醒", "资料说明"}:
+                data["notes"] = DEFAULT_DATA["notes"]
             return data
         except Exception:
             pass
@@ -416,6 +425,15 @@ class Assistant:
         ]:
             widget.delete(0, "end")
             for value in values: widget.insert("end", value)
+        # Show useful content immediately instead of leaving every detail pane blank.
+        if self.note_list.size():
+            self.note_list.selection_set(0); self.open_note()
+        if self.char_list.size():
+            self.char_list.selection_set(0); self.open_character()
+        if self.route_list.size():
+            self.route_list.selection_set(0); self.open_route()
+        if self.mat_list.size():
+            self.mat_list.selection_set(0); self.open_material()
 
     def add_note(self):
         title = self.note_title.get().strip()
