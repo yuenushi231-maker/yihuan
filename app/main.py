@@ -4,7 +4,7 @@ from pathlib import Path
 from threading import Thread
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
-from PySide6.QtCore import Qt, QUrl, QSettings
+from PySide6.QtCore import Qt, QUrl, QSettings, QAbstractNativeEventFilter
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QIcon
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QToolBar, QSlider, QLabel, QSystemTrayIcon,
@@ -12,6 +12,23 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebEngineCore import QWebEngineSettings
+import ctypes
+from ctypes import wintypes
+
+class GlobalHotkeyFilter(QAbstractNativeEventFilter):
+    def __init__(self, callback):
+        super().__init__()
+        self.callback = callback
+
+    def nativeEventFilter(self, event_type, message):
+        try:
+            msg = ctypes.cast(int(message), ctypes.POINTER(wintypes.MSG)).contents
+            if msg.message == 0x0312 and msg.wParam == 1:  # WM_HOTKEY
+                self.callback()
+                return True, 0
+        except Exception:
+            pass
+        return False, 0
 
 def resource_root() -> Path:
     return Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
@@ -54,11 +71,23 @@ class Companion(QMainWindow):
         reload_action = QAction("刷新界面", self)
         reload_action.triggered.connect(self.web.reload)
         bar.addAction(reload_action)
+        bar.addSeparator()
+        bar.addWidget(QLabel("全局切换：Ctrl+Shift+F8" if self.global_hotkey_registered else "切换：F8（助手聚焦时）"))
 
-        self.shortcut_toggle = QShortcut(QKeySequence("F8"), self)
-        self.shortcut_toggle.activated.connect(self.toggle_visibility)
         self.shortcut_hide = QShortcut(QKeySequence("Esc"), self)
         self.shortcut_hide.activated.connect(self.hide_to_tray)
+        self.global_hotkey_registered = False
+        if hasattr(ctypes, "windll"):
+            try:
+                self.global_hotkey_registered = bool(ctypes.windll.user32.RegisterHotKey(None, 1, 0x0002 | 0x0004, 0x77))
+            except Exception:
+                self.global_hotkey_registered = False
+        if self.global_hotkey_registered:
+            self.hotkey_filter = GlobalHotkeyFilter(self.toggle_visibility)
+            QApplication.instance().installNativeEventFilter(self.hotkey_filter)
+        else:
+            self.shortcut_toggle = QShortcut(QKeySequence("F8"), self)
+            self.shortcut_toggle.activated.connect(self.toggle_visibility)
 
         self.tray = QSystemTrayIcon(self)
         self.tray.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon))
