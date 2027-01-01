@@ -4,7 +4,7 @@ from pathlib import Path
 from threading import Thread
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
-from urllib.request import urlopen
+from urllib.request import build_opener, ProxyHandler
 from urllib.error import URLError
 import time
 from PySide6.QtCore import Qt, QUrl, QSettings, QAbstractNativeEventFilter
@@ -170,9 +170,11 @@ def main():
     # 在交给 Qt WebEngine 之前，先确认本地 HTTP 服务确实能返回页面。
     page_url = f"http://127.0.0.1:{server.server_port}/ui/index.html"
     last_error = None
+    # 不读取系统代理设置：某些 Windows 代理/VPN 会错误接管 127.0.0.1 请求。
+    local_opener = build_opener(ProxyHandler({}))
     for _ in range(30):
         try:
-            with urlopen(page_url, timeout=1) as response:
+            with local_opener.open(page_url, timeout=1) as response:
                 if response.status == 200 and "异环全能助手".encode("utf-8") in response.read(4096):
                     last_error = None
                     break
