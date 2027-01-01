@@ -82,6 +82,13 @@ class Companion(QMainWindow):
         self.server = server
         self.settings_store = QSettings("NTECompanion", "Desktop")
         self.setWindowTitle("异环全能助手")
+        # 明确使用标准 Windows 窗口装饰：标题栏、最小化、最大化、关闭和可拖动边框。
+        self.setWindowFlags(
+            Qt.WindowType.Window
+            | Qt.WindowType.WindowMinimizeButtonHint
+            | Qt.WindowType.WindowMaximizeButtonHint
+            | Qt.WindowType.WindowCloseButtonHint
+        )
         self.setMinimumSize(980, 650)
         self.resize(self.settings_store.value("size", self.size()))
         self.move(self.settings_store.value("pos", self.pos()))
@@ -151,7 +158,13 @@ class Companion(QMainWindow):
 
     def apply_topmost(self, enabled: bool):
         geometry = self.geometry()
-        self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, enabled)
+        flags = self.windowFlags()
+        if enabled:
+            flags |= Qt.WindowType.WindowStaysOnTopHint
+        else:
+            flags &= ~Qt.WindowType.WindowStaysOnTopHint
+        # 修改置顶属性时保留标准窗口边框及系统控制按钮。
+        self.setWindowFlags(flags)
         self.show()
         self.setGeometry(geometry)
 
