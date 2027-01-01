@@ -4,6 +4,9 @@ from pathlib import Path
 from threading import Thread
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
+from urllib.request import urlopen
+from urllib.error import URLError
+import time
 from PySide6.QtCore import Qt, QUrl, QSettings, QAbstractNativeEventFilter
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QIcon
 from PySide6.QtWidgets import (
@@ -152,9 +155,35 @@ def main():
     app.setQuitOnLastWindowClosed(True)
 
     root = resource_root()
+    index_file = root / "ui" / "index.html"
+    if not index_file.is_file():
+        QMessageBox.critical(None, "异环全能助手", f"程序文件不完整，找不到界面文件：\\n{index_file}")
+        sys.exit(2)
+
+    # 使用系统分配的空闲端口，避免固定端口被其他程序占用。
     handler = partial(SimpleHTTPRequestHandler, directory=str(root))
-    server = ThreadingHTTPServer(("127.0.0.1", 47831), handler)
-    Thread(target=server.serve_forever, daemon=True).start()
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server.daemon_threads = True
+    server_thread = Thread(target=server.serve_forever, daemon=True)
+    server_thread.start()
+
+    # 在交给 Qt WebEngine 之前，先确认本地 HTTP 服务确实能返回页面。
+    page_url = f"http://127.0.0.1:{server.server_port}/ui/index.html"
+    last_error = None
+    for _ in range(30):
+        try:
+            with urlopen(page_url, timeout=1) as response:
+                if response.status == 200 and b"异环全能助手" in response.read(4096):
+                    last_error = None
+                    break
+                last_error = RuntimeError(f"HTTP 状态异常：{response.status}")
+        except Exception as exc:
+            last_error = exc
+        time.sleep(0.2)
+    if last_error is not None:
+        server.shutdown()
+        QMessageBox.critical(None, "异环全能助手", f"本地网页服务启动失败：\\n{last_error}")
+        sys.exit(3)
 
     win = Companion(server)
     app.aboutToQuit.connect(server.shutdown)
