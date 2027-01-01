@@ -4,9 +4,12 @@ from pathlib import Path
 from threading import Thread
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
-from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QApplication, QMainWindow, QToolBar
+from PySide6.QtCore import Qt, QUrl, QSettings
+from PySide6.QtGui import QAction, QKeySequence, QShortcut, QIcon
+from PySide6.QtWidgets import (
+    QApplication, QMainWindow, QToolBar, QSlider, QLabel, QSystemTrayIcon,
+    QMenu, QMessageBox, QStyle
+)
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebEngineCore import QWebEngineSettings
 
@@ -14,45 +17,116 @@ def resource_root() -> Path:
     return Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 
 class Companion(QMainWindow):
-    def __init__(self, server):
+    def __init__(self, server: ThreadingHTTPServer):
         super().__init__()
         self.server = server
+        self.settings_store = QSettings("NTECompanion", "Desktop")
         self.setWindowTitle("异环全能助手")
-        self.resize(1440, 900)
         self.setMinimumSize(980, 650)
+        self.resize(self.settings_store.value("size", self.size()))
+        self.move(self.settings_store.value("pos", self.pos()))
+
         self.web = QWebEngineView(self)
         settings = self.web.settings()
-        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
+        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, False)
         self.setCentralWidget(self.web)
+
         bar = QToolBar("快捷操作", self)
         bar.setMovable(False)
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, bar)
+
         self.pin_action = QAction("窗口置顶", self)
         self.pin_action.setCheckable(True)
-        self.pin_action.setChecked(True)
+        self.pin_action.setChecked(self.settings_store.value("topmost", True, type=bool))
         self.pin_action.triggered.connect(self.toggle_topmost)
         bar.addAction(self.pin_action)
+
+        bar.addSeparator()
+        bar.addWidget(QLabel("透明度"))
+        self.opacity_slider = QSlider(Qt.Orientation.Horizontal)
+        self.opacity_slider.setRange(65, 100)
+        self.opacity_slider.setFixedWidth(100)
+        self.opacity_slider.setValue(self.settings_store.value("opacity", 100, type=int))
+        self.opacity_slider.valueChanged.connect(self.set_opacity)
+        bar.addWidget(self.opacity_slider)
+
+        bar.addSeparator()
         reload_action = QAction("刷新界面", self)
         reload_action.triggered.connect(self.web.reload)
         bar.addAction(reload_action)
-        self.web.load(QUrl(f"http://127.0.0.1:{server.server_port}/ui/index.html"))
-        self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
-        self.show()
 
-    def toggle_topmost(self, checked: bool):
+        self.shortcut_toggle = QShortcut(QKeySequence("F8"), self)
+        self.shortcut_toggle.activated.connect(self.toggle_visibility)
+        self.shortcut_hide = QShortcut(QKeySequence("Esc"), self)
+        self.shortcut_hide.activated.connect(self.hide_to_tray)
+
+        self.tray = QSystemTrayIcon(self)
+        self.tray.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon))
+        tray_menu = QMenu()
+        show_action = tray_menu.addAction("显示异环全能助手")
+        show_action.triggered.connect(self.show_normal)
+        tray_menu.addSeparator()
+        exit_action = tray_menu.addAction("退出")
+        exit_action.triggered.connect(QApplication.quit)
+        self.tray.setContextMenu(tray_menu)
+        self.tray.activated.connect(self.on_tray_activated)
+        self.tray.setToolTip("异环全能助手")
+        self.tray.show()
+
+        self.apply_topmost(self.pin_action.isChecked())
+        self.set_opacity(self.opacity_slider.value())
+        self.web.load(QUrl(f"http://127.0.0.1:{server.server_port}/ui/index.html"))
+
+    def apply_topmost(self, enabled: bool):
         geometry = self.geometry()
-        self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, checked)
+        self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, enabled)
         self.show()
         self.setGeometry(geometry)
 
+    def toggle_topmost(self, checked: bool):
+        self.settings_store.setValue("topmost", checked)
+        self.apply_topmost(checked)
+
+    def set_opacity(self, value: int):
+        self.setWindowOpacity(value / 100.0)
+        self.settings_store.setValue("opacity", value)
+
+    def toggle_visibility(self):
+        if self.isVisible():
+            self.hide_to_tray()
+        else:
+            self.show_normal()
+
+    def hide_to_tray(self):
+        self.hide()
+
+    def show_normal(self):
+        self.show()
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def on_tray_activated(self, reason):
+        if reason == QSystemTrayIcon.ActivationReason.DoubleClick:
+            self.show_normal()
+
+    def closeEvent(self, event):
+        self.settings_store.setValue("size", self.size())
+        self.settings_store.setValue("pos", self.pos())
+        event.accept()
+
 def main():
+    QApplication.setApplicationName("异环全能助手")
+    QApplication.setOrganizationName("NTECompanion")
+    app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    app.setQuitOnLastWindowClosed(True)
+
     root = resource_root()
     handler = partial(SimpleHTTPRequestHandler, directory=str(root))
     server = ThreadingHTTPServer(("127.0.0.1", 47831), handler)
     Thread(target=server.serve_forever, daemon=True).start()
-    QApplication.setApplicationName("异环全能助手")
-    app = QApplication(sys.argv)
-    app.setStyle("Fusion")
+
     win = Companion(server)
     app.aboutToQuit.connect(server.shutdown)
     sys.exit(app.exec())
