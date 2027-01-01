@@ -4,7 +4,7 @@
 """
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-import json, os, ctypes
+import json, os, ctypes, webbrowser
 import ctypes.wintypes
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -13,12 +13,223 @@ WM_HOTKEY, MOD_NOREPEAT, VK_F8 = 0x0312, 0x4000, 0x77
 
 DEFAULT_DATA = {
     "notes": [
-        {"title": "开荒提醒", "body": "把主线推进、角色培养和地图探索分开规划。此处可记录自己的进度。"},
-        {"title": "资料说明", "body": "当前版本是安全悬浮助手原型。角色数值、地图坐标、任务步骤等资料需要按游戏当前版本核实后补充。"}
+        {
+            "title": "每日必做（05:00刷新）",
+            "body": "优先做：登录游戏、赠送任意角色礼物、消费一次方斯、击败5个敌人、提升一次弧盘等级。玩家共建清单标注每项20活跃点，合计100点。具体以游戏内探索指津为准。\n\n顺手做：收取一咖舍收益；按培养计划消耗本性像素；处理城市事件和同城派送。"
+        },
+        {
+            "title": "1.6版本提醒",
+            "body": "当前资料基准：1.6版本「绯愿的终幕曲」。近期新角色包括妮夏、绘莉，伊洛伊、残虹复刻。卡池时间和活动奖励会变化，抽取前请以游戏内棋盘与官方公告为准。\n官方公告：https://yh.wanmei.com/m/"
+        },
+        {
+            "title": "新手开荒建议",
+            "body": "1. 优先推进正篇主线，逐步解锁城市和养成系统。\n2. 每天先完成每日活跃点，领取每日奖励。\n3. 集中培养一支常用队伍，不要平均升级全部角色。\n4. 本性像素优先投入主力急需的突破、技能或装备材料。\n5. 探索按区域清理谕石、赠礼、观景点和异象委托，减少重复跑图。\n6. 角色强度与配队会随版本变化，别照搬旧榜单。"
+        },
+        {
+            "title": "配队基础",
+            "body": "先确定主要输出，再围绕其环合反应、属性和技能机制补充副输出、增益/辅助与生存位。不要只看稀有度，也要考虑技能循环和已有弧盘、卡带。\n完整配队工具见「角色配队」页的在线配队攻略。"
+        },
+        {
+            "title": "探索收集说明",
+            "body": "玩家共建互动地图当前列出约858个点位，包含环境宝箱、谕石、「21的赠礼」、观景点、异象委托等。覆盖桥间地、未闻浦、绘空町、米格尔区、新赫兰德区、泊暮区、向阳岛、噗卡乐园、M10区。精确位置请以在线地图为准。"
+        }
     ],
-    "characters": [{"name": "角色资料待补充", "role": "待核实", "build": "等待录入当前版本的武器、装备、技能与配队信息。"}],
-    "routes": [{"name": "探索路线模板", "area": "区域待选择", "steps": "1. 记录起点\n2. 标记收集物\n3. 完成后回填遗漏点"}],
-    "materials": [{"name": "材料名称待填写", "owned": 0, "needed": 0}]
+    "characters": [
+        {
+            "name": "曳尔沐",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "黑羽",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "明音凛",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "哈尼娅",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "残虹",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "阿德勒",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "法帝娅",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "娜娜莉",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "早雾",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "卡厄斯",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "小吱",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "安魂曲",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "翳",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "真红",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "伊洛伊",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "零",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "海月",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "哈索尔",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "浔",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "达芙蒂尔",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "埃德嘉",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "薄荷",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "九原",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "白藏",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        },
+        {
+            "name": "灵可",
+            "role": "当前角色图鉴收录",
+            "build": "详细属性、技能、觉醒、共鸣与推荐装备请点击上方「打开完整角色图鉴」查看。"
+        }
+    ],
+    "routes": [
+        {
+            "name": "桥间地收集",
+            "area": "桥间地 · 142个点位",
+            "steps": "打开上方互动地图，选择本区域，再按谕石、宝箱、赠礼、观景点、异象委托等分类逐项标记。精确点位以在线地图为准。"
+        },
+        {
+            "name": "未闻浦收集",
+            "area": "未闻浦 · 67个点位",
+            "steps": "打开上方互动地图，选择本区域，再按谕石、宝箱、赠礼、观景点、异象委托等分类逐项标记。精确点位以在线地图为准。"
+        },
+        {
+            "name": "绘空町收集",
+            "area": "绘空町 · 152个点位",
+            "steps": "打开上方互动地图，选择本区域，再按谕石、宝箱、赠礼、观景点、异象委托等分类逐项标记。精确点位以在线地图为准。"
+        },
+        {
+            "name": "米格尔区收集",
+            "area": "米格尔区 · 131个点位",
+            "steps": "打开上方互动地图，选择本区域，再按谕石、宝箱、赠礼、观景点、异象委托等分类逐项标记。精确点位以在线地图为准。"
+        },
+        {
+            "name": "新赫兰德区收集",
+            "area": "新赫兰德区 · 154个点位",
+            "steps": "打开上方互动地图，选择本区域，再按谕石、宝箱、赠礼、观景点、异象委托等分类逐项标记。精确点位以在线地图为准。"
+        },
+        {
+            "name": "泊暮区收集",
+            "area": "泊暮区 · 107个点位",
+            "steps": "打开上方互动地图，选择本区域，再按谕石、宝箱、赠礼、观景点、异象委托等分类逐项标记。精确点位以在线地图为准。"
+        },
+        {
+            "name": "向阳岛收集",
+            "area": "向阳岛 · 33个点位",
+            "steps": "打开上方互动地图，选择本区域，再按谕石、宝箱、赠礼、观景点、异象委托等分类逐项标记。精确点位以在线地图为准。"
+        },
+        {
+            "name": "噗卡乐园收集",
+            "area": "噗卡乐园 · 43个点位",
+            "steps": "打开上方互动地图，选择本区域，再按谕石、宝箱、赠礼、观景点、异象委托等分类逐项标记。精确点位以在线地图为准。"
+        },
+        {
+            "name": "M10区收集",
+            "area": "M10区 · 1个点位",
+            "steps": "打开上方互动地图，选择本区域，再按谕石、宝箱、赠礼、观景点、异象委托等分类逐项标记。精确点位以在线地图为准。"
+        }
+    ],
+    "materials": [
+        {
+            "name": "主力角色等级培养",
+            "owned": 0,
+            "needed": 1
+        },
+        {
+            "name": "主力角色技能培养",
+            "owned": 0,
+            "needed": 1
+        },
+        {
+            "name": "主力弧盘强化",
+            "owned": 0,
+            "needed": 1
+        },
+        {
+            "name": "每日活跃点",
+            "owned": 0,
+            "needed": 100
+        }
+    ]
 }
 
 def load_data():
@@ -121,7 +332,7 @@ class Assistant:
                        font=("Microsoft YaHei UI", 10), padx=10, pady=8)
 
     def build_notes(self):
-        self.section_label(self.guide_tab, "攻略与个人笔记")
+        self.section_label(self.guide_tab, "实用攻略库与个人笔记")
         bar = tk.Frame(self.guide_tab, bg="#111827"); bar.pack(fill="x", padx=14)
         self.note_title = tk.Entry(bar, bg="#1b293b", fg="white", insertbackground="white",
                                    relief="flat", font=("Microsoft YaHei UI", 10))
@@ -137,9 +348,11 @@ class Assistant:
         self.note_body.pack(fill="both", expand=True, padx=14, pady=(0,12))
 
     def build_characters(self):
-        self.section_label(self.char_tab, "角色 / 武器 / 配队资料库")
-        tk.Label(self.char_tab, text="当前为可编辑资料模板；请以游戏当前版本实测信息为准。",
+        self.section_label(self.char_tab, "角色 / 武器 / 配队资料库（25名角色）")
+        tk.Label(self.char_tab, text="已预置25名角色名单；详细技能、数值与配装请打开在线图鉴核对。",
                  bg="#111827", fg="#9fb3c8").pack(anchor="w", padx=14)
+        tk.Button(self.char_tab, text="打开完整角色图鉴", command=lambda: webbrowser.open("https://mygamewiki.com/gallery/characters.html"), bg="#2563eb", fg="white", relief="flat", padx=12).pack(anchor="w", padx=14, pady=6)
+        tk.Button(self.char_tab, text="打开在线配队攻略", command=lambda: webbrowser.open("https://mygamewiki.com/gallery/teams.html"), bg="#26364d", fg="white", relief="flat", padx=12).pack(anchor="w", padx=14, pady=2)
         self.char_list = tk.Listbox(self.char_tab, height=8, bg="#1b293b", fg="#e5edf7",
                                     selectbackground="#2563eb", relief="flat")
         self.char_list.pack(fill="x", padx=14, pady=8)
@@ -151,8 +364,9 @@ class Assistant:
 
     def build_routes(self):
         self.section_label(self.map_tab, "探索路线与收集清单")
-        tk.Label(self.map_tab, text="此版本先提供路线记录功能；尚未内置未经核实的地图坐标。",
+        tk.Label(self.map_tab, text="已预置9个区域的收集清单。精确点位请打开在线互动地图查看。",
                  bg="#111827", fg="#9fb3c8").pack(anchor="w", padx=14)
+        tk.Button(self.map_tab, text="打开858个点位互动地图", command=lambda: webbrowser.open("https://mygamewiki.com/guides/index.html"), bg="#2563eb", fg="white", relief="flat", padx=12).pack(anchor="w", padx=14, pady=6)
         self.route_list = tk.Listbox(self.map_tab, height=7, bg="#1b293b", fg="#e5edf7",
                                      selectbackground="#2563eb", relief="flat")
         self.route_list.pack(fill="x", padx=14, pady=8)
@@ -161,7 +375,8 @@ class Assistant:
         self.route_detail.pack(fill="both", expand=True, padx=14, pady=(0,12))
 
     def build_materials(self):
-        self.section_label(self.material_tab, "材料与养成规划")
+        self.section_label(self.material_tab, "养成规划（可自行修改目标数量）")
+        tk.Label(self.material_tab, text="先跟踪主力角色、技能、弧盘和每日活跃点；具体材料名称按角色图鉴及游戏内掉落填写。", bg="#111827", fg="#9fb3c8", wraplength=680, justify="left").pack(anchor="w", padx=14)
         self.mat_list = tk.Listbox(self.material_tab, height=10, bg="#1b293b", fg="#e5edf7",
                                    selectbackground="#2563eb", relief="flat")
         self.mat_list.pack(fill="x", padx=14, pady=8)
