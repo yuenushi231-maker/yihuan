@@ -2,11 +2,10 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 from threading import Thread
-from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-from functools import partial
-from urllib.request import build_opener, ProxyHandler
-from urllib.error import URLError
-import time
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlsplit, unquote
+import mimetypes
+import socket
 from PySide6.QtCore import Qt, QUrl, QSettings, QAbstractNativeEventFilter
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QIcon
 from PySide6.QtWidgets import (
@@ -32,6 +31,47 @@ class GlobalHotkeyFilter(QAbstractNativeEventFilter):
         except Exception:
             pass
         return False, 0
+
+class LocalFileHandler(BaseHTTPRequestHandler):
+    directory = None
+
+    def do_GET(self):
+        self._serve_file(True)
+
+    def do_HEAD(self):
+        self._serve_file(False)
+
+    def _serve_file(self, send_body):
+        try:
+            rel = unquote(urlsplit(self.path).path).lstrip("/") or "ui/index.html"
+            base = Path(self.directory).resolve()
+            target = (base / rel).resolve()
+            if target != base and base not in target.parents:
+                self.send_error(403)
+                return
+            if target.is_dir():
+                target = target / "index.html"
+            if not target.is_file():
+                self.send_error(404)
+                return
+            payload = target.read_bytes()
+            content_type = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+            if content_type.startswith("text/") or content_type in ("application/javascript", "application/json"):
+                content_type += "; charset=utf-8"
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if send_body:
+                self.wfile.write(payload)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:
+            self.send_error(500)
+
+    def log_message(self, format, *args):
+        pass
 
 def resource_root() -> Path:
     return Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
@@ -160,28 +200,22 @@ def main():
         QMessageBox.critical(None, "异环全能助手", f"程序文件不完整，找不到界面文件：\\n{index_file}")
         sys.exit(2)
 
-    # 使用系统分配的空闲端口，避免固定端口被其他程序占用。
-    handler = partial(SimpleHTTPRequestHandler, directory=str(root))
-    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    # 使用自定义静态文件处理器，避免打包环境中的处理器异常断开连接。
+    LocalFileHandler.directory = str(root)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), LocalFileHandler)
     server.daemon_threads = True
     server_thread = Thread(target=server.serve_forever, daemon=True)
     server_thread.start()
 
-    # 在交给 Qt WebEngine 之前，先确认本地 HTTP 服务确实能返回页面。
-    page_url = f"http://127.0.0.1:{server.server_port}/ui/index.html"
+    # 只检查本机 TCP 监听，不经系统代理发起 HTTP 自检请求。
     last_error = None
-    # 不读取系统代理设置：某些 Windows 代理/VPN 会错误接管 127.0.0.1 请求。
-    local_opener = build_opener(ProxyHandler({}))
     for _ in range(30):
         try:
-            with local_opener.open(page_url, timeout=1) as response:
-                if response.status == 200 and "异环全能助手".encode("utf-8") in response.read(4096):
-                    last_error = None
-                    break
-                last_error = RuntimeError(f"HTTP 状态异常：{response.status}")
-        except Exception as exc:
+            with socket.create_connection(("127.0.0.1", server.server_port), timeout=1):
+                last_error = None
+                break
+        except OSError as exc:
             last_error = exc
-        time.sleep(0.2)
     if last_error is not None:
         server.shutdown()
         QMessageBox.critical(None, "异环全能助手", f"本地网页服务启动失败：\\n{last_error}")
