@@ -173,7 +173,7 @@ def main():
     for _ in range(30):
         try:
             with urlopen(page_url, timeout=1) as response:
-                if response.status == 200 and b"异环全能助手" in response.read(4096):
+                if response.status == 200 and "异环全能助手".encode("utf-8") in response.read(4096):
                     last_error = None
                     break
                 last_error = RuntimeError(f"HTTP 状态异常：{response.status}")
