@@ -1,0 +1,223 @@
+{
+  "version": "1.6",
+  "source": "https://yuanaruru.com/nte-wiki/zh-cn/characters/",
+  "verifiedAt": "2026-12-25",
+  "characters": [
+    {
+      "name": "妮夏",
+      "rarity": "S",
+      "element": "魂",
+      "obtain": "限定",
+      "note": "1.6新增；限时棋盘「流形理论」",
+      "version": "1.6"
+    },
+    {
+      "name": "Exe",
+      "rarity": "S",
+      "element": "暗",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "曳尔沐",
+      "rarity": "S",
+      "element": "光",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "明音凜",
+      "rarity": "S",
+      "element": "相",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "黑羽",
+      "rarity": "S",
+      "element": "魂",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "灵可",
+      "rarity": "S",
+      "element": "灵",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "残虹",
+      "rarity": "S",
+      "element": "咒",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "伊洛伊",
+      "rarity": "S",
+      "element": "灵",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "真红",
+      "rarity": "S",
+      "element": "光",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "卡厄斯",
+      "rarity": "S",
+      "element": "相",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "安魂曲",
+      "rarity": "S",
+      "element": "暗",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "浔",
+      "rarity": "S",
+      "element": "光",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "娜娜莉",
+      "rarity": "S",
+      "element": "灵",
+      "obtain": "限定",
+      "note": "限定角色",
+      "version": "1.6"
+    },
+    {
+      "name": "翳",
+      "rarity": "A",
+      "element": "相",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "海月",
+      "rarity": "A",
+      "element": "魂",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "哈尼娅",
+      "rarity": "A",
+      "element": "魂",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "阿德勒",
+      "rarity": "A",
+      "element": "咒",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "埃德嘉",
+      "rarity": "A",
+      "element": "光",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "薄荷",
+      "rarity": "A",
+      "element": "灵",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "九原",
+      "rarity": "S",
+      "element": "灵",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "达芙蒂尔",
+      "rarity": "S",
+      "element": "暗",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "法帝娅",
+      "rarity": "S",
+      "element": "魂",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "哈索尔",
+      "rarity": "S",
+      "element": "相",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "白藏",
+      "rarity": "S",
+      "element": "咒",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "早雾",
+      "rarity": "S",
+      "element": "咒",
+      "obtain": "常驻",
+      "note": "常驻角色",
+      "version": "1.6"
+    },
+    {
+      "name": "小吱",
+      "rarity": "S",
+      "element": "光",
+      "obtain": "角色",
+      "note": "常驻角色池角色",
+      "version": "1.6"
+    },
+    {
+      "name": "异能者·零",
+      "rarity": "S",
+      "element": "光",
+      "obtain": "主角",
+      "note": "玩家初始角色",
+      "version": "1.6"
+    }
+  ]
+}
